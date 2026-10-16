@@ -15,11 +15,10 @@
   <link rel="stylesheet" href="abramsbooks.css">
 
   <style>
-    /* =========================================
-       PROJECT PREVIEW
-       ========================================= */
+    /* PROJECT PREVIEW */
 
     .bookshelf-preview {
+      position: relative;
       width: 100%;
       max-width: 1200px;
       margin: 2.5rem auto 0;
@@ -48,9 +47,48 @@
       transform: scale(1.01);
     }
 
-    /* =========================================
-       VERTICAL SCROLL LIGHTBOX
-       ========================================= */
+    .bookshelf-preview-image:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 6px;
+    }
+
+    /* CLICK TO VIEW LABEL */
+
+    .bookshelf-preview::after {
+      content: "Click to view ↗";
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      z-index: 2;
+
+      padding: 12px 22px;
+      border-radius: 30px;
+
+      background: rgba(17, 17, 17, 0.85);
+      color: #fff;
+
+      font-family: "General Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .bookshelf-preview:hover::after,
+    .bookshelf-preview:focus-within::after {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* VERTICAL SCROLL LIGHTBOX */
 
     .lightbox {
       position: fixed;
@@ -95,7 +133,6 @@
     .lightbox-scroll-content img {
       width: 100% !important;
       max-width: 100% !important;
-
       height: auto !important;
       max-height: none !important;
 
@@ -110,9 +147,7 @@
       cursor: zoom-out;
     }
 
-    /* =========================================
-       CLOSE BUTTON
-       ========================================= */
+    /* CLOSE BUTTON */
 
     .lightbox-close {
       position: fixed;
@@ -141,6 +176,7 @@
 
       cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
       transition:
         transform 0.2s ease,
         background-color 0.2s ease,
@@ -154,9 +190,12 @@
       border-color: #000;
     }
 
-    /* =========================================
-       MOBILE
-       ========================================= */
+    .lightbox-close:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+
+    /* MOBILE */
 
     @media (max-width: 768px) {
       .bookshelf-preview {
@@ -165,6 +204,12 @@
 
       .bookshelf-preview-image:hover {
         transform: none;
+      }
+
+      .bookshelf-preview::after {
+        bottom: 16px;
+        padding: 10px 18px;
+        font-size: 13px;
       }
 
       .lightbox {
@@ -179,11 +224,31 @@
       .lightbox-close {
         top: 10px;
         right: 12px;
-
         width: 42px;
         height: 42px;
-
         font-size: 32px;
+      }
+    }
+
+    /* Keep the label visible on touch devices. */
+
+    @media (hover: none) {
+      .bookshelf-preview::after {
+        content: "Tap to view ↗";
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bookshelf-preview-image,
+      .bookshelf-preview::after,
+      .lightbox-close {
+        transition: none;
+      }
+
+      .bookshelf-preview-image:hover {
+        transform: none;
       }
     }
   </style>
@@ -301,9 +366,8 @@
           </p>
 
           <p class="project-desc">
-            Created Amazon A+ marketing graphics for
-            <em>I Will Judge You By Your Bookshelf</em> by Grant Snider
-            during my Marketing Design internship at ABRAMS Books.
+            Created Amazon A+ marketing graphics during my Marketing
+            Design internship at ABRAMS Books.
           </p>
 
           <p class="project-desc">
@@ -314,7 +378,7 @@
           </p>
         </header>
 
-        <!-- ONLY FIRST IMAGE SHOWS ON THE PAGE -->
+        <!-- PROJECT PREVIEW -->
         <section
           class="kit-section"
           aria-labelledby="amazon-content"
@@ -328,6 +392,11 @@
               src="images/I Will Judge You By Your Bookshelf .jpg"
               alt="I Will Judge You By Your Bookshelf Amazon A+ Content"
               class="bookshelf-preview-image"
+              tabindex="0"
+              role="button"
+              aria-label="Open the full Amazon A+ Content project"
+              aria-haspopup="dialog"
+              aria-controls="bookshelf-lightbox"
             >
           </div>
 
@@ -341,7 +410,7 @@
     <section class="more-work-cta">
       <a
         class="scroll more-work-scroll"
-        href="projects.html"
+        href="index.html"
       >
         View More Work
       </a>
@@ -350,6 +419,7 @@
 
   <!-- VERTICALLY SCROLLABLE LIGHTBOX -->
   <div
+    id="bookshelf-lightbox"
     class="lightbox"
     aria-hidden="true"
     role="dialog"
@@ -399,16 +469,22 @@
 
     const lightbox = document.querySelector(".lightbox");
     const closeButton = document.querySelector(".lightbox-close");
+    const pageContent = document.querySelector(".js-responsive-nav");
     const lightboxImages = document.querySelectorAll(
       ".lightbox-scroll-content img"
     );
 
+    let previousBodyOverflow = "";
+
     function openLightbox() {
+      previousBodyOverflow = document.body.style.overflow;
+
       lightbox.classList.add("active");
       lightbox.setAttribute("aria-hidden", "false");
-
       lightbox.scrollTop = 0;
+
       document.body.style.overflow = "hidden";
+      pageContent.inert = true;
 
       closeButton.focus();
     }
@@ -417,17 +493,11 @@
       lightbox.classList.remove("active");
       lightbox.setAttribute("aria-hidden", "true");
 
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousBodyOverflow;
+      pageContent.inert = false;
 
-      previewImage.focus();
+      previewImage.focus({ preventScroll: true });
     }
-
-    previewImage.setAttribute("tabindex", "0");
-    previewImage.setAttribute("role", "button");
-    previewImage.setAttribute(
-      "aria-label",
-      "Open the full Amazon A+ Content project"
-    );
 
     previewImage.addEventListener("click", openLightbox);
 
@@ -438,10 +508,7 @@
       }
     });
 
-    closeButton.addEventListener("click", event => {
-      event.stopPropagation();
-      closeLightbox();
-    });
+    closeButton.addEventListener("click", closeLightbox);
 
     lightboxImages.forEach(image => {
       image.addEventListener("click", closeLightbox);
@@ -454,11 +521,16 @@
     });
 
     document.addEventListener("keydown", event => {
-      if (
-        event.key === "Escape" &&
-        lightbox.classList.contains("active")
-      ) {
+      if (!lightbox.classList.contains("active")) return;
+
+      if (event.key === "Escape") {
         closeLightbox();
+      }
+
+      // Keep keyboard focus inside the open gallery.
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeButton.focus();
       }
     });
   </script>
