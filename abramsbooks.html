@@ -15,80 +15,101 @@
   <link rel="stylesheet" href="abramsbooks.css">
 
   <style>
-    /* PROJECT PREVIEW */
+    /* PROJECT SPACING */
 
-    .bookshelf-preview {
+    .kit-section + .kit-section {
+      margin-top: 64px;
+    }
+
+    /* PROJECT PREVIEWS */
+
+    .project-preview {
       position: relative;
+      isolation: isolate;
+
       width: 100%;
       max-width: 1200px;
       margin: 2.5rem auto 0;
-      overflow: visible;
+
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
-    .bookshelf-preview-image {
+    .project-preview-image {
+      display: block;
+
       width: 100% !important;
       max-width: 100% !important;
       height: auto !important;
       max-height: none !important;
       aspect-ratio: auto !important;
 
-      display: block;
       object-fit: contain !important;
       object-position: center !important;
 
-      background: #fff;
       cursor: zoom-in;
-
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      transition: transform 0.25s ease;
+      transform: none !important;
     }
 
-    .bookshelf-preview-image:hover {
-      transform: scale(1.01);
-    }
-
-    .bookshelf-preview-image:focus-visible {
+    .project-preview-image:focus-visible {
       outline: 2px solid #111;
       outline-offset: 6px;
     }
 
-    /* CLICK TO VIEW LABEL */
+    /* HOVER OVERLAY */
 
-    .bookshelf-preview::after {
-      content: "Click to view ↗";
+    .project-preview::before,
+    .project-preview::after {
       position: absolute;
-      left: 50%;
-      bottom: 24px;
-      z-index: 2;
-
-      padding: 12px 22px;
-      border-radius: 30px;
-
-      background: rgba(17, 17, 17, 0.85);
-      color: #fff;
-
-      font-family: "General Sans", sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1.4;
-      white-space: nowrap;
+      inset: 0;
 
       opacity: 0;
-      transform: translate(-50%, 8px);
       pointer-events: none;
 
-      transition:
-        opacity 0.25s ease,
-        transform 0.25s ease;
+      transition: opacity 0.3s ease;
     }
 
-    .bookshelf-preview:hover::after,
-    .bookshelf-preview:focus-within::after {
+    .project-preview::before {
+      content: "";
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    /* CENTERED PROJECT TITLE */
+
+    .project-preview::after {
+      content: attr(data-title);
+      z-index: 2;
+
+      display: grid;
+      place-items: center;
+
+      box-sizing: border-box;
+      padding: 24px;
+
+      color: #fff;
+      font-family: "General Sans", sans-serif;
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 500;
+      line-height: 1.35;
+
+      text-align: center;
+      text-wrap: balance;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (hover: hover) {
+      .project-preview:hover::before,
+      .project-preview:hover::after {
+        opacity: 1;
+      }
+    }
+
+    .project-preview:focus-within::before,
+    .project-preview:focus-within::after {
       opacity: 1;
-      transform: translate(-50%, 0);
     }
 
-    /* VERTICAL SCROLL LIGHTBOX */
+    /* SCROLLABLE PROJECT GALLERIES */
 
     .lightbox {
       position: fixed;
@@ -97,20 +118,20 @@
 
       display: none;
 
+      box-sizing: border-box;
       width: 100%;
       height: 100vh;
-      max-height: 100vh;
+      height: 100dvh;
+
+      padding: 80px 20px 40px;
 
       overflow-y: auto !important;
       overflow-x: hidden !important;
-
-      padding: 80px 20px 40px;
-      box-sizing: border-box;
+      overscroll-behavior: contain;
 
       background: rgba(20, 20, 20, 0.72);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      -webkit-overflow-scrolling: touch;
     }
 
     .lightbox.active {
@@ -118,33 +139,46 @@
     }
 
     .lightbox-scroll-content {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding-bottom: 40px;
-
       display: flex;
       flex-direction: column;
       gap: 20px;
 
-      overflow: visible !important;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-bottom: 40px;
     }
 
     .lightbox-scroll-content img {
+      display: block;
+
       width: 100% !important;
       max-width: 100% !important;
       height: auto !important;
       max-height: none !important;
-
-      display: block;
+      aspect-ratio: auto !important;
 
       object-fit: contain !important;
       object-position: center !important;
-      aspect-ratio: auto !important;
 
-      background: #fff;
-      overflow: visible !important;
       cursor: zoom-out;
+    }
+
+    /* LEVIATHAN THREE-IMAGE ROWS */
+
+    .leviathan-gallery {
+      max-width: 970px;
+    }
+
+    .lightbox-image-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .lightbox-image-row img {
+      min-width: 0;
     }
 
     /* CLOSE BUTTON */
@@ -153,15 +187,16 @@
       position: fixed;
       top: 18px;
       right: 28px;
-      z-index: 99999;
-
-      width: 48px;
-      height: 48px;
-      padding: 0;
+      z-index: 10000;
 
       display: flex;
       align-items: center;
       justify-content: center;
+
+      box-sizing: border-box;
+      width: 48px;
+      height: 48px;
+      padding: 0;
 
       border: 2px solid #fff;
       border-radius: 50%;
@@ -175,19 +210,15 @@
       line-height: 1;
 
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 
       transition:
-        transform 0.2s ease,
         background-color 0.2s ease,
         color 0.2s ease;
     }
 
     .lightbox-close:hover {
-      transform: scale(1.06);
       background: #fff;
       color: #000;
-      border-color: #000;
     }
 
     .lightbox-close:focus-visible {
@@ -198,18 +229,16 @@
     /* MOBILE */
 
     @media (max-width: 768px) {
-      .bookshelf-preview {
+      .kit-section + .kit-section {
+        margin-top: 40px;
+      }
+
+      .project-preview {
         margin-top: 1.5rem;
       }
 
-      .bookshelf-preview-image:hover {
-        transform: none;
-      }
-
-      .bookshelf-preview::after {
-        bottom: 16px;
-        padding: 10px 18px;
-        font-size: 13px;
+      .project-preview::after {
+        padding: 20px;
       }
 
       .lightbox {
@@ -221,34 +250,37 @@
         padding-bottom: 25px;
       }
 
+      .lightbox-image-row {
+        gap: 8px;
+      }
+
       .lightbox-close {
         top: 10px;
         right: 12px;
+
         width: 42px;
         height: 42px;
+
         font-size: 32px;
       }
     }
 
-    /* Keep the label visible on touch devices. */
+    /* SHOW TITLES ON TOUCH DEVICES */
 
     @media (hover: none) {
-      .bookshelf-preview::after {
-        content: "Tap to view ↗";
+      .project-preview::before,
+      .project-preview::after {
         opacity: 1;
-        transform: translate(-50%, 0);
       }
     }
 
+    /* REDUCED MOTION */
+
     @media (prefers-reduced-motion: reduce) {
-      .bookshelf-preview-image,
-      .bookshelf-preview::after,
+      .project-preview::before,
+      .project-preview::after,
       .lightbox-close {
         transition: none;
-      }
-
-      .bookshelf-preview-image:hover {
-        transform: none;
       }
     }
   </style>
@@ -258,6 +290,7 @@
   <div class="js-responsive-nav">
 
     <!-- HEADER -->
+
     <header class="site-header js-site-header">
       <nav class="nav-container">
         <div class="gallery-title">
@@ -349,11 +382,12 @@
 
     <div class="header-placeholder"></div>
 
-    <!-- ABRAMS BOOKS PROJECT -->
+    <!-- MAIN CONTENT -->
+
     <main>
       <section
         class="brand-kit"
-        aria-label="Abrams Books Amazon A+ Content"
+        aria-label="Abrams Books intern projects"
       >
         <h2 class="kit-title">
           Abrams Books<br>
@@ -371,38 +405,91 @@
           </p>
 
           <p class="project-desc">
-            The graphics highlight the book’s illustrations, editorial
-            reviews, and playful approach to reading and book culture.
-            The designs use artwork and colors from the book to create
-            a consistent visual experience across the full Amazon page.
+            These projects use each book’s artwork, colors, and editorial
+            reviews to create a consistent visual experience across its
+            Amazon page.
           </p>
         </header>
 
-        <!-- PROJECT PREVIEW -->
+        <!-- BOOKSHELF PREVIEW -->
+
         <section
           class="kit-section"
-          aria-labelledby="amazon-content"
+          aria-labelledby="bookshelf-heading"
         >
-          <p class="kit-label" id="amazon-content">
-            Amazon A+ Content
+          <p class="kit-label" id="bookshelf-heading">
+            Amazon A+ Content · I Will Judge You By Your Bookshelf
           </p>
 
-          <div class="bookshelf-preview">
+          <div
+            class="project-preview"
+            data-title="I Will Judge You By Your Bookshelf"
+          >
             <img
               src="images/I Will Judge You By Your Bookshelf .jpg"
               alt="I Will Judge You By Your Bookshelf Amazon A+ Content"
-              class="bookshelf-preview-image"
+              class="project-preview-image"
               tabindex="0"
               role="button"
-              aria-label="Open the full Amazon A+ Content project"
+              aria-label="Open I Will Judge You By Your Bookshelf project"
               aria-haspopup="dialog"
               aria-controls="bookshelf-lightbox"
             >
           </div>
+        </section>
 
-          <p class="kit-caption">
-            Click the image to view the full project.
+        <!-- OLIVE PREVIEW -->
+
+        <section
+          class="kit-section"
+          aria-labelledby="olive-heading"
+        >
+          <p class="kit-label" id="olive-heading">
+            Amazon A+ Content · Olive Lost in Inner Space
           </p>
+
+          <div
+            class="project-preview"
+            data-title="Olive Lost in Inner Space"
+          >
+            <img
+              src="images/Olive.jpg"
+              alt="Olive Lost in Inner Space Amazon A+ Content"
+              class="project-preview-image"
+              tabindex="0"
+              role="button"
+              aria-label="Open Olive Lost in Inner Space project"
+              aria-haspopup="dialog"
+              aria-controls="olive-lightbox"
+            >
+          </div>
+        </section>
+
+        <!-- LEVIATHAN PREVIEW -->
+
+        <section
+          class="kit-section"
+          aria-labelledby="leviathan-heading"
+        >
+          <p class="kit-label" id="leviathan-heading">
+            Amazon A+ Content · Leviathan
+          </p>
+
+          <div
+            class="project-preview"
+            data-title="Leviathan"
+          >
+            <img
+              src="images/Leviathan VOL 1.jpg"
+              alt="Leviathan Amazon A+ Content"
+              class="project-preview-image"
+              tabindex="0"
+              role="button"
+              aria-label="Open Leviathan project"
+              aria-haspopup="dialog"
+              aria-controls="leviathan-lightbox"
+            >
+          </div>
         </section>
       </section>
     </main>
@@ -417,14 +504,15 @@
     </section>
   </div>
 
-  <!-- VERTICALLY SCROLLABLE LIGHTBOX -->
+  <!-- BOOKSHELF GALLERY -->
+
   <div
     id="bookshelf-lightbox"
     class="lightbox"
     aria-hidden="true"
     role="dialog"
     aria-modal="true"
-    aria-label="Amazon A+ Content project gallery"
+    aria-label="I Will Judge You By Your Bookshelf project gallery"
   >
     <button
       class="lightbox-close"
@@ -437,100 +525,266 @@
     <div class="lightbox-scroll-content">
       <img
         src="images/I Will Judge You By Your Bookshelf .jpg"
-        alt="I Will Judge You By Your Bookshelf main Amazon graphic"
+        alt="Bookshelf main Amazon graphic"
+        loading="lazy"
       >
 
       <img
         src="images/I Will Judge You By Your Bookshelf 2.jpg"
         alt="New York Times Book Review Amazon graphic"
+        loading="lazy"
       >
 
       <img
         src="images/I Will Judge You By Your Bookshelf 3.jpg"
         alt="Publishers Weekly Amazon graphic"
+        loading="lazy"
       >
 
       <img
         src="images/I Will Judge You By Your Bookshelf 4.jpg"
         alt="Book Riot Amazon graphic"
+        loading="lazy"
       >
 
       <img
         src="images/I Will Judge You By Your Bookshelf 5.jpg"
         alt="More books by Grant Snider Amazon graphic"
+        loading="lazy"
+      >
+    </div>
+  </div>
+
+  <!-- OLIVE GALLERY -->
+
+  <div
+    id="olive-lightbox"
+    class="lightbox"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Olive Lost in Inner Space project gallery"
+  >
+    <button
+      class="lightbox-close"
+      type="button"
+      aria-label="Close project gallery"
+    >
+      ×
+    </button>
+
+    <div class="lightbox-scroll-content">
+      <img
+        src="images/Olive.jpg"
+        alt="Olive Amazon graphic 1"
+        loading="lazy"
+      >
+
+      <img
+        src="images/Olive2.jpg"
+        alt="Olive Amazon graphic 2"
+        loading="lazy"
+      >
+
+      <img
+        src="images/Olive3.jpg"
+        alt="Olive Amazon graphic 3"
+        loading="lazy"
+      >
+
+      <img
+        src="images/Olive4.jpg"
+        alt="Olive Amazon graphic 4"
+        loading="lazy"
+      >
+    </div>
+  </div>
+
+  <!-- LEVIATHAN GALLERY -->
+
+  <div
+    id="leviathan-lightbox"
+    class="lightbox"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Leviathan project gallery"
+  >
+    <button
+      class="lightbox-close"
+      type="button"
+      aria-label="Close project gallery"
+    >
+      ×
+    </button>
+
+    <div class="lightbox-scroll-content leviathan-gallery">
+
+      <!-- MAIN IMAGE -->
+
+      <img
+        src="images/Leviathan VOL 1.jpg"
+        alt="Leviathan main Amazon graphic"
+        loading="lazy"
+      >
+
+      <!-- WIDE BANNER -->
+
+      <img
+        src="images/Leviathan VOL 12.jpg"
+        alt="Leviathan Monster or Human banner"
+        loading="lazy"
+      >
+
+      <!-- IMAGES 13–15 IN ONE ROW -->
+
+      <div class="lightbox-image-row">
+        <img
+          src="images/Leviathan VOL 13.jpg"
+          alt="Leviathan review from Cemetery Dance"
+          loading="lazy"
+        >
+
+        <img
+          src="images/Leviathan VOL 14.jpg"
+          alt="Leviathan review from No Flying No Tights"
+          loading="lazy"
+        >
+
+        <img
+          src="images/Leviathan VOL 15.jpg"
+          alt="Leviathan review from Macabre Daily"
+          loading="lazy"
+        >
+      </div>
+
+      <!-- IMAGES 16–18 IN ONE ROW -->
+
+      <div class="lightbox-image-row">
+        <img
+          src="images/Leviathan VOL 16.jpg"
+          alt="Leviathan interior artwork preview 1"
+          loading="lazy"
+        >
+
+        <img
+          src="images/Leviathan VOL 17.jpg"
+          alt="Leviathan interior artwork preview 2"
+          loading="lazy"
+        >
+
+        <img
+          src="images/Leviathan VOL 18.jpg"
+          alt="Leviathan interior artwork preview 3"
+          loading="lazy"
+        >
+      </div>
+
+      <!-- FINAL WIDE BANNER -->
+
+      <img
+        src="images/Leviathan VOL 19.jpg"
+        alt="Leviathan complete trilogy banner"
+        loading="lazy"
       >
     </div>
   </div>
 
   <script>
-    const previewImage = document.querySelector(
-      ".bookshelf-preview-image"
+    const pageContent = document.querySelector(
+      ".js-responsive-nav"
     );
 
-    const lightbox = document.querySelector(".lightbox");
-    const closeButton = document.querySelector(".lightbox-close");
-    const pageContent = document.querySelector(".js-responsive-nav");
-    const lightboxImages = document.querySelectorAll(
-      ".lightbox-scroll-content img"
-    );
-
+    let activeLightbox = null;
+    let activeTrigger = null;
     let previousBodyOverflow = "";
 
-    function openLightbox() {
+    function openLightbox(trigger) {
+      const galleryId = trigger.getAttribute("aria-controls");
+      const gallery = document.getElementById(galleryId);
+
+      if (!gallery || activeLightbox) return;
+
+      activeLightbox = gallery;
+      activeTrigger = trigger;
+
       previousBodyOverflow = document.body.style.overflow;
 
-      lightbox.classList.add("active");
-      lightbox.setAttribute("aria-hidden", "false");
-      lightbox.scrollTop = 0;
+      gallery.classList.add("active");
+      gallery.setAttribute("aria-hidden", "false");
+      gallery.scrollTop = 0;
 
       document.body.style.overflow = "hidden";
       pageContent.inert = true;
 
-      closeButton.focus();
+      gallery.querySelector(".lightbox-close").focus();
     }
 
     function closeLightbox() {
-      lightbox.classList.remove("active");
-      lightbox.setAttribute("aria-hidden", "true");
+      if (!activeLightbox) return;
+
+      activeLightbox.classList.remove("active");
+      activeLightbox.setAttribute("aria-hidden", "true");
 
       document.body.style.overflow = previousBodyOverflow;
       pageContent.inert = false;
 
-      previewImage.focus({ preventScroll: true });
+      const trigger = activeTrigger;
+
+      activeLightbox = null;
+      activeTrigger = null;
+
+      trigger?.focus({ preventScroll: true });
     }
 
-    previewImage.addEventListener("click", openLightbox);
+    document.querySelectorAll(
+      ".project-preview-image"
+    ).forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        openLightbox(trigger);
+      });
 
-    previewImage.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openLightbox();
-      }
+      trigger.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openLightbox(trigger);
+        }
+      });
     });
 
-    closeButton.addEventListener("click", closeLightbox);
+    document.querySelectorAll(".lightbox").forEach(gallery => {
+      const closeButton = gallery.querySelector(
+        ".lightbox-close"
+      );
 
-    lightboxImages.forEach(image => {
-      image.addEventListener("click", closeLightbox);
-    });
+      closeButton.addEventListener("click", closeLightbox);
 
-    lightbox.addEventListener("click", event => {
-      if (event.target === lightbox) {
-        closeLightbox();
-      }
+      gallery.addEventListener("click", event => {
+        const clickedBackground = event.target === gallery;
+
+        const clickedImage = event.target.matches(
+          ".lightbox-scroll-content img"
+        );
+
+        if (clickedBackground || clickedImage) {
+          closeLightbox();
+        }
+      });
     });
 
     document.addEventListener("keydown", event => {
-      if (!lightbox.classList.contains("active")) return;
+      if (!activeLightbox) return;
 
       if (event.key === "Escape") {
         closeLightbox();
       }
 
-      // Keep keyboard focus inside the open gallery.
       if (event.key === "Tab") {
         event.preventDefault();
-        closeButton.focus();
+
+        activeLightbox.querySelector(
+          ".lightbox-close"
+        ).focus();
       }
     });
   </script>
